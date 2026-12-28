@@ -1,0 +1,5 @@
+src/obj/
+/ADFManager.exe
+*.app/
+build-log.txt
+.DS_Store

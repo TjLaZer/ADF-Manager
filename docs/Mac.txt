@@ -1,0 +1,45 @@
+ADF Manager 1.1.1 for Mac - by TjLaZer 2026
+
+View, edit and copy files on Amiga floppy disk images (ADF, ADZ, DMS, LHA).
+Runs on macOS Mojave (10.14) and later, on Intel and Apple Silicon.
+
+BUILDING IT (once)
+  1. Open Terminal (in Applications > Utilities).
+  2. Type  sh  and a space, but do not press Return yet.
+  3. Drag the file Build.command from this folder into the Terminal window.
+  4. Press Return.
+  If Apple's Command Line Tools are missing, a window offers to install them.
+  Let it finish, then do steps 2 to 4 again.
+  After a minute or two, "ADF Manager.app" is in this folder. Move it to
+  Applications if you like.
+
+  A Mac with recent tools makes one app for both Intel and Apple Silicon.
+  Tools on an old Mac such as Mojave make an Intel app, which also runs on
+  Apple Silicon Macs that have Rosetta.
+
+USING IT
+  Open a disk, or drop one on the window. Drag files in from the Finder and out
+  to it. Drop files on a drawer to put them inside it.
+  Return renames, Command-Down opens, Command-Up goes back, Delete deletes.
+  Every change can be undone, and nothing is written until you save. The first
+  save keeps a copy of the original next to it, ending in .bak.
+  Mac extras such as .DS_Store are never put on the disk.
+
+ICON MAKER (Command-Shift-I, or the Icon Maker button)
+  Select a file or drawer to make its .info icon, or select an .info to edit it.
+  With nothing selected in the main drawer it makes Disk.info.
+  Drop, paste (Command-V) or load a picture, drag on it to choose the part you
+  want, then Save to Disk. PNG, JPG, GIF, BMP, TIFF, Amiga IFF and Atari ST
+  pictures work, and so do pictures dragged from a web browser.
+  Zoom: the - Fit + buttons, Control and scroll, pinch, or Command + and -.
+  Scrolling without Control moves around a zoomed icon (a clicking wheel zooms).
+  Right-click or Control-click with the pencil erases. Arrow keys move the picture.
+  Turn off Keep proportions to stretch the icon to the size you type.
+
+NOT IN THIS VERSION YET
+  Windows and Mac pictures to IFF, and starting an emulator.
+
+VERSION HISTORY
+  1.1.1  Icon Maker: Control and scroll zooms
+  1.1  Icon Maker
+  1.0  Initial release

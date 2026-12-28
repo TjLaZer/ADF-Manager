@@ -1,0 +1,157 @@
+ADF Manager 1.4.6 - by TjLaZer 2026
+=================================
+View, edit and copy files on Amiga floppy images (.adf, .adz, .dms)
+in Windows, and unpack Amiga archives (.lha).
+No install: run ADFManager.exe. You can also drop an ADF on it, or use
+"Open with" on an .adf file.
+
+COPYING
+  Into the disk     Drag files or folders in from Explorer, or paste (Ctrl+V),
+                    or press Ins.
+  Out to Windows    Drag them out, or copy (Ctrl+C) and paste in Explorer,
+                    or press Ctrl+E.
+  Disk to disk      Run the program twice and drag or copy/paste between the
+                    windows. Protection bits, comments and dates are kept.
+  Within a disk     Drag onto a drawer to move.
+
+EDITING
+  Enter / double-click   Opens text, pictures, sounds and archives; other files
+                         open as hex
+  F4 / F3                Edit as text / as hex
+  F2, Del, F7            Rename, delete, new drawer
+  Alt+Enter              Protection bits and comment
+  Ctrl+Z / Ctrl+Y        Undo / redo
+  Ctrl+F                 Find a file anywhere on the disk; Enter shows the next
+  F9                     Show or hide the preview pane
+
+CRUNCHED FILES
+  PowerPacker, File Imploder, Crunch-Mania, StoneCracker, RNC, XPK and others are
+  recognised (see the Type column). Opening one shows it unpacked, read only.
+  Unpack (Ctrl+U) replaces it on the disk or saves the result to Windows.
+  Crunched programs that unpack themselves when run are not unpacked.
+
+CRUNCHING PROGRAMS
+  When you add an Amiga program, ADF Manager offers to crunch it. It takes less
+  room on the disk and unpacks itself in memory when started. Works on a 68000
+  and any Kickstart. While it unpacks it needs memory for both versions.
+  Item > Crunch programs when adding: Ask, Always or Never.
+  Item > Crunch program does it to programs already on the disk (Ctrl+Z undoes).
+  Left alone: libraries, fonts, drivers and anything in Devs, Libs, L or Fonts;
+  programs marked pure (P), with overlays or with extra data at the end; and
+  programs that would not get smaller.
+  A crunched program cannot be turned back, so keep the original. Try it before
+  you rely on it: a few programs that inspect their own file will not like it.
+  If a program drops back to the CLI, try the original from the same disk too.
+  It may need a library the disk does not have, such as mathtrans.library.
+
+68000 CODE
+  Disassemble (Ctrl+D) lists a program. In the hex and sector editors Ctrl+D
+  lists the code from the cursor. Custom chip registers, exec calls, hunk links
+  and symbols are named. Disk > Boot block > Show explains and lists the boot block.
+
+ATARI ST PICTURES
+  Viewed like Amiga pictures: DEGAS and DEGAS Elite (PI1-3, PC1-3), NEOchrome,
+  Tiny, Spectrum 512 (SPU, SPC), Crack Art, STAD, Doodle (.doo) and GEM (.img).
+  Item > Convert picture to IFF makes an Amiga version next to it.
+
+ADDING WINDOWS PICTURES
+  Add a PNG, JPEG, GIF or BMP and ADF Manager offers to make it an Amiga IFF.
+  Choose the size, the colors (2 to 256, HAM, HAM8) and see the result first.
+  Item > Make pictures IFF when adding: Ask, Always or Never.
+
+PICTURES AND SOUNDS
+  IFF pictures (including HAM, half-brite, AGA and 24-bit) can be saved as PNG,
+  8SVX sounds can be played and saved as WAV.
+
+ICON MAKER (Ctrl+I)
+  Select a file or drawer and press Ctrl+I to make its .info icon, or select an
+  .info to edit it. With nothing selected in the main drawer it makes Disk.info.
+  1. Drop a picture on the window, paste one (Ctrl+V), or load one. PNG, JPG, GIF,
+     BMP, TIFF and Amiga IFF work.
+  2. Drag on the picture to crop it. Clear background empties the area around it.
+     With "Fit size to picture" on, the icon takes the shape of the box: type a
+     width or a height and the other follows. With it off, the icon is exactly
+     the size you type and the picture is centered in it.
+     Turn "Keep proportions" off to stretch the picture to any width and height.
+     The Size menu goes up to 256 x 256; bigger icons show much more detail.
+  3. Pick what the icon is for:
+       OS 3.5 / 3.9 color   up to 255 colors, with a 4-color version inside it
+                             that older Workbenches show
+       Workbench 2.0 - 3.1   4 colors
+       Workbench 1.x         4 colors, blue screen
+       MagicWB               8 colors
+  4. Touch it up: pencil, fill, pick color. The right mouse button erases.
+     Zoom with Ctrl and wheel, or the - and + buttons; the button between them
+     goes back to Fit. Move around with the scroll bars or the middle button.
+     The Selected view is what shows when the icon is clicked.
+     "When selected: A different picture" lets you load or draw a second picture,
+     such as an open drawer.
+     Copy to Selected gives both the same picture; Swap trades them. Then move one with the
+     Move buttons or the arrow keys, a pixel at a time, so the icon shifts when
+     clicked. The icon grows if part of it would be cut off.
+     Glow makes it the way OS 3.9 icons do, and keeps a 4 pixel margin for it.
+     Click the Normal icon at the lower right to select and unselect it.
+     Right-click there to switch between 1x and 2x.
+     Drag the line above it up or down to give the tool types more or less room.
+     (Clicking an icon in the main window's preview pane also selects it.)
+  5. Set the type, default tool, stack and tool types, then save it to the disk
+     (Ctrl+S) or to Windows.
+  Tall pixels is for Workbench screens like 640 x 200, where pixels are twice as
+  high as they are wide.
+  NewIcons can be opened; if you change the picture they are saved as OS 3.5 icons.
+
+DMS AND LHA
+  A DMS opens as a disk; saving makes an ADF. An LHA opens as a read-only disk:
+  drag files from it to another window. Unpack on an LHA that is on a disk puts
+  its files in the current drawer. Making LHA or DMS files is not supported.
+
+TEST IN WINUAE (F5)
+  Starts WinUAE with the disk as it is now, saved or not. It runs a copy, so
+  anything the Amiga writes (high scores, saves) does not reach your ADF.
+  The arrow beside the button picks the WinUAE configuration.
+
+Nothing is written to the ADF until you press Ctrl+S. The first save keeps the
+original as name.adf.bak (switch this off in the File menu).
+Eject the disk in WinUAE before you save, or the emulator may write over it.
+
+DISK MENU
+  Boot block: show, install standard, clear, load from file, save to file.
+  Edit sectors (Ctrl+B): hex editor for the whole disk. Ctrl+G goes to a block,
+  Ctrl+F finds, Ctrl+K fixes the checksum of the block under the cursor.
+  Check disk, and rebuild the free-block map.
+
+IF SOMETHING GOES WRONG
+  While you work, copies of an unsaved disk or icon are kept in the background.
+  If the program ever closes unexpectedly, start it again: the copies are put in
+  Documents, "ADF Manager recovered", with crash.txt describing the problem.
+
+SUPPORTED
+  880 KB and 1.76 MB disks, OFS and FFS, with or without international names.
+  Directory-cache disks can be read but not changed.
+  Game disks with their own track loader have no files; only Edit sectors works.
+  Not supported: IPF, extended ADF, hard disk images.
+
+NOTES
+  FFS floppies need Kickstart 2.0 or newer. For Kickstart 1.3 use OFS.
+  Amiga names are limited to 30 characters; longer ones are shortened, and you
+  are told which.
+  Characters Windows does not allow in names (such as * or ?) become %2A, %3F
+  and are turned back when you copy the file in again.
+
+The src folder has the full source; build.sh builds it with MinGW-w64.
+Libraries used and their licences are in LICENSES.txt.
+
+VERSION HISTORY
+  1.4.6  Icon Editor: no more crash when changing a setting with no picture loaded
+         and a drawn Selected picture stays sharp when you type a size
+         and Ctrl and wheel zooms, the wheel alone moves around
+  1.4.5  Icon Editor: turn off Keep proportions to stretch an icon
+  1.4.4  Icon Editor: right-click the Workbench preview for 1x or 2x
+  1.4.3  Icon Editor: Move arrows all the same size
+  1.4.2  Icon Editor: painting and zooming are much faster
+  1.4.1  Icon Editor: copy Normal to Selected, swap them, move a picture
+  1.4  Added Atari ST picture support, and Windows pictures to IFF
+  1.3  Added crunching
+  1.2  Icon Editor
+  1.1  Fixed bugs, icon not showing
+  1.0  Initial release

@@ -1,0 +1,90 @@
+#import "ui.h"
+NSString *ns(const S &u) { NSString *s = [NSString stringWithUTF8String:u.c_str()]; return s ? s : @"?"; }
+NSString *nsl(const S &l) { return ns(utf8(l)); }
+S str(NSString *s) { const char *c = [[s precomposedStringWithCanonicalMapping] UTF8String]; return c ? c : ""; }
+int ask(const S &t, const std::vector<S> &b, bool warn) {
+    NSAlert *a = [[[NSAlert alloc] init] autorelease]; size_t i = t.find("\n\n"); [a setMessageText:ns(t.substr(0, i))]; [a setInformativeText:i == S::npos ? @"" : ns(t.substr(i + 2))]; for (size_t k = 0; k < b.size(); k++) [a addButtonWithTitle:ns(b[k])]; if (warn) [a setAlertStyle:NSAlertStyleWarning]; return (int)([a runModal] - NSAlertFirstButtonReturn);
+}
+void tell(const S &t) { ask(t, std::vector<S>(1, "OK")); }
+NSTextField *label(NSString *t, NSRect r, NSUInteger m) { NSTextField *f = [[[NSTextField alloc] initWithFrame:r] autorelease]; [f setStringValue:t]; [f setBezeled:NO]; [f setBordered:NO]; [f setDrawsBackground:NO]; [f setEditable:NO]; [f setSelectable:NO]; [f setFont:[NSFont systemFontOfSize:12]]; [f setAutoresizingMask:m]; return f; }
+NSButton *button(NSString *t, id target, SEL a, NSRect r, NSUInteger m) { NSButton *b = [[[NSButton alloc] initWithFrame:r] autorelease]; [b setTitle:t]; [b setBezelStyle:NSBezelStyleRounded]; [b setTarget:target]; [b setAction:a]; [b setAutoresizingMask:m]; return b; }
+NSImage *art(NSString *n) { NSImage *i = [NSImage imageNamed:n]; return i; }
+NSImage *imageOf(const Picture &p) {
+    if (p.w < 1 || p.h < 1) return nil; NSBitmapImageRep *r = [[[NSBitmapImageRep alloc] initWithBitmapDataPlanes:NULL pixelsWide:p.w pixelsHigh:p.h bitsPerSample:8 samplesPerPixel:3 hasAlpha:NO isPlanar:NO colorSpaceName:NSDeviceRGBColorSpace bytesPerRow:p.w * 3 bitsPerPixel:24] autorelease]; unsigned char *d = [r bitmapData]; if (!d) return nil;
+    for (int i = 0; i < p.w * p.h; i++) { *d++ = p.px[i] >> 16; *d++ = p.px[i] >> 8; *d++ = p.px[i]; } NSImage *im = [[[NSImage alloc] initWithSize:NSMakeSize(p.w, p.h)] autorelease]; [im addRepresentation:r]; return im;
+}
+bool savePanel(NSString *t, NSString *name, const Bytes &d) { NSSavePanel *p = [NSSavePanel savePanel]; [p setTitle:t]; [p setNameFieldStringValue:name]; if ([p runModal] != NSModalResponseOK) return false; if (!dump([[[p URL] path] fileSystemRepresentation], d)) { tell("Could not write that file."); return false; } return true; }
+// ---------------------------------------------------------------- small question windows
+@implementation Form
+- (id)initWithTitle:(NSString *)t ok:(NSString *)ok { if ((self = [super init])) { width = 400; okTitle = [ok retain]; rows = [[NSMutableArray alloc] init]; panel = [[NSPanel alloc] initWithContentRect:NSMakeRect(0, 0, width, 100) styleMask:NSWindowStyleMaskTitled backing:NSBackingStoreBuffered defer:NO]; [panel setReleasedWhenClosed:NO]; [panel setTitle:t]; } return self; }
+- (void)dealloc { [okTitle release]; [rows release]; [panel release]; [super dealloc]; }
+- (void)row:(NSView *)v label:(NSString *)l height:(float)h { [rows addObject:[NSArray arrayWithObjects:v, l ? l : @"", [NSNumber numberWithFloat:h], nil]]; }
+- (NSTextField *)text:(NSString *)l value:(NSString *)v { NSTextField *f = [[[NSTextField alloc] initWithFrame:NSMakeRect(0, 0, 10, 22)] autorelease]; [f setStringValue:v]; [self row:f label:l height:22]; return f; }
+- (NSPopUpButton *)choose:(NSString *)l from:(NSArray *)items { NSPopUpButton *b = [[[NSPopUpButton alloc] initWithFrame:NSMakeRect(0, 0, 10, 25) pullsDown:NO] autorelease]; [b addItemsWithTitles:items]; [self row:b label:l height:25]; return b; }
+- (NSButton *)check:(NSString *)l on:(BOOL)on { NSButton *b = [[[NSButton alloc] initWithFrame:NSMakeRect(0, 0, 10, 18)] autorelease]; [b setButtonType:NSButtonTypeSwitch]; [b setTitle:l]; [b setState:on ? 1 : 0]; [self row:b label:nil height:18]; return b; }
+- (void)note:(NSString *)t lines:(int)n { NSTextField *f = label(t, NSMakeRect(0, 0, 10, 16 * n), 0); [[f cell] setWraps:YES]; [self row:f label:@"-" height:16 * n]; }
+- (void)done:(id)s { result = (int)[s tag]; [NSApp stopModal]; }
+- (BOOL)run {
+    float h = 20 + 32 + 16; for (NSArray *r in rows) h += [[r objectAtIndex:2] floatValue] + 10; [panel setContentSize:NSMakeSize(width, h)]; NSView *c = [panel contentView]; float y = h - 20; NSView *first = nil;
+    for (NSArray *r in rows) { NSView *v = [r objectAtIndex:0]; NSString *l = [r objectAtIndex:1]; float rh = [[r objectAtIndex:2] floatValue]; y -= rh; BOOL wide = [l isEqualToString:@"-"]; if ([l length] && !wide) { NSTextField *t = label(l, NSMakeRect(16, y, 104, 18), 0); [t setAlignment:NSTextAlignmentRight]; [c addSubview:t]; } [v setFrame:wide ? NSMakeRect(20, y, width - 40, rh) : NSMakeRect(126, y, width - 146, rh)]; [c addSubview:v]; if (!first && [v isKindOfClass:[NSTextField class]] && [(NSTextField *)v isEditable]) first = v; y -= 10; }
+    NSButton *ok = button(okTitle, self, @selector(done:), NSMakeRect(width - 116, 14, 100, 30), 0), *no = button(@"Cancel", self, @selector(done:), NSMakeRect(width - 216, 14, 100, 30), 0); [ok setTag:1]; [no setTag:0]; [ok setKeyEquivalent:@"\r"]; [no setKeyEquivalent:@"\033"]; [c addSubview:ok]; [c addSubview:no]; if (first) [panel setInitialFirstResponder:first]; [panel center]; [panel makeKeyAndOrderFront:nil]; if (first) [panel makeFirstResponder:first]; result = 0; [NSApp runModalForWindow:panel]; [panel makeFirstResponder:nil]; [panel orderOut:nil]; return result == 1;
+}
+@end
+// ---------------------------------------------------------------- pictures
+@implementation PicView
+- (void)clear { pic[0] = pic[1] = Picture(); pic[0].w = pic[1].w = 0; frame = 0; [self setNeedsDisplay:YES]; }
+- (void)drawRect:(NSRect)r {
+    const Picture &p = pic[frame && pic[1].w ? 1 : 0]; if (big) { [[NSColor colorWithCalibratedWhite:.2 alpha:1] set]; NSRectFill([self bounds]); } if (p.w < 1) return; NSSize b = [self bounds].size; double w = (double)p.w * p.sx, h = (double)p.h * p.sy, z = MIN(b.width / w, b.height / h); if (z > 1) z = big ? floor(z) : MIN(floor(z), 2.0); w *= z; h *= z;
+    NSImage *im = imageOf(p); NSGraphicsContext *g = [NSGraphicsContext currentContext]; [g saveGraphicsState]; [g setImageInterpolation:z >= 1 ? NSImageInterpolationNone : NSImageInterpolationHigh]; [im drawInRect:NSMakeRect(floor((b.width - w) / 2), big ? floor((b.height - h) / 2) : floor(b.height - h), w, h) fromRect:NSZeroRect operation:NSCompositingOperationCopy fraction:1]; [g restoreGraphicsState];
+}
+- (void)mouseDown:(NSEvent *)e { if (pic[1].w) { frame = !frame; [self setNeedsDisplay:YES]; } }
+@end
+static NSMutableArray *windows;                         // viewers stay open next to the main window
+@interface Closer : NSObject <NSWindowDelegate> @end
+@implementation Closer - (void)windowWillClose:(NSNotification *)n { [[n object] setDelegate:nil]; [windows performSelector:@selector(removeObject:) withObject:[n object] afterDelay:0]; } @end
+static NSWindow *viewer(NSString *title, NSSize s) { static Closer *cl; if (!windows) { windows = [[NSMutableArray alloc] init]; cl = [[Closer alloc] init]; } NSWindow *w = [[[NSWindow alloc] initWithContentRect:NSMakeRect(0, 0, s.width, s.height) styleMask:NSWindowStyleMaskTitled | NSWindowStyleMaskClosable | NSWindowStyleMaskMiniaturizable | NSWindowStyleMaskResizable backing:NSBackingStoreBuffered defer:NO] autorelease]; [w setReleasedWhenClosed:NO]; [w setTitle:title]; [w setDelegate:cl]; [w center]; [windows addObject:w]; return w; }
+void showPicture(NSString *t, const Picture &p) { double w = (double)p.w * p.sx, h = (double)p.h * p.sy, z = w * 2 <= 1000 && h * 2 <= 640 ? 2 : MIN(1.0, MIN(1000 / w, 640 / h)); NSWindow *n = viewer([NSString stringWithFormat:@"%@ - %@", t, ns(p.info)], NSMakeSize(MAX(w * z, 200), MAX(h * z, 120))); PicView *v = [[[PicView alloc] initWithFrame:[[n contentView] bounds]] autorelease]; v->pic[0] = p; v->pic[1].w = 0; v->frame = 0; v->big = YES; [v setAutoresizingMask:NSViewWidthSizable | NSViewHeightSizable]; [[n contentView] addSubview:v]; [n makeKeyAndOrderFront:nil]; }
+// ---------------------------------------------------------------- text
+static NSTextView *textIn(NSView *c, NSRect r) {
+    NSScrollView *s = [[[NSScrollView alloc] initWithFrame:r] autorelease]; [s setHasVerticalScroller:YES]; [s setHasHorizontalScroller:YES]; [s setBorderType:NSBezelBorder]; [s setAutoresizingMask:NSViewWidthSizable | NSViewHeightSizable]; NSSize z = [s contentSize]; NSTextView *t = [[[NSTextView alloc] initWithFrame:NSMakeRect(0, 0, z.width, z.height)] autorelease]; [t setMinSize:z]; [t setMaxSize:NSMakeSize(1e7, 1e7)]; [t setVerticallyResizable:YES]; [t setHorizontallyResizable:YES]; [t setAutoresizingMask:NSViewWidthSizable]; [[t textContainer] setContainerSize:NSMakeSize(1e7, 1e7)]; [[t textContainer] setWidthTracksTextView:NO]; [t setRichText:NO]; [t setFont:[NSFont userFixedPitchFontOfSize:12]]; [s setDocumentView:t]; [c addSubview:s]; return t;
+}
+void plainTyping(NSTextView *t) { SEL off[] = { @selector(setAutomaticQuoteSubstitutionEnabled:), @selector(setAutomaticDashSubstitutionEnabled:), @selector(setAutomaticTextReplacementEnabled:), @selector(setAutomaticSpellingCorrectionEnabled:), @selector(setAutomaticLinkDetectionEnabled:), @selector(setContinuousSpellCheckingEnabled:) }; for (SEL q : off) if ([t respondsToSelector:q]) { typedef void (*Set)(id, SEL, BOOL); ((Set)[t methodForSelector:q])(t, q, NO); } }
+void showText(NSString *title, NSString *text) { NSWindow *w = viewer(title, NSMakeSize(720, 560)); NSTextView *t = textIn([w contentView], [[w contentView] bounds]); [t setString:text]; [t setEditable:NO]; [w makeKeyAndOrderFront:nil]; }
+@interface Editor : NSObject { @public NSPanel *panel; int result; } @end
+@implementation Editor
+- (id)initWithTitle:(NSString *)t size:(NSSize)s readOnly:(bool)ro { if ((self = [super init])) { panel = [[NSPanel alloc] initWithContentRect:NSMakeRect(0, 0, s.width, s.height) styleMask:NSWindowStyleMaskTitled | NSWindowStyleMaskResizable backing:NSBackingStoreBuffered defer:NO]; [panel setReleasedWhenClosed:NO]; [panel setTitle:ro ? [t stringByAppendingString:@" (read only)"] : t]; [panel setMinSize:NSMakeSize(420, 260)]; NSView *c = [panel contentView]; NSButton *no = button(ro ? @"Close" : @"Cancel", self, @selector(done:), NSMakeRect(s.width - (ro ? 116 : 216), 12, 100, 30), NSViewMinXMargin | NSViewMaxYMargin); [no setKeyEquivalent:@"\033"]; [c addSubview:no]; if (!ro) { NSButton *ok = button(@"Save", self, @selector(done:), NSMakeRect(s.width - 116, 12, 100, 30), NSViewMinXMargin | NSViewMaxYMargin); [ok setTag:1]; [ok setKeyEquivalent:@"s"]; [ok setKeyEquivalentModifierMask:NSEventModifierFlagCommand]; [c addSubview:ok]; } } return self; }
+- (void)dealloc { [panel release]; [super dealloc]; }
+- (void)done:(id)s { result = (int)[s tag]; [NSApp stopModal]; }
+- (bool)run { [panel center]; [panel makeKeyAndOrderFront:nil]; result = 0; [NSApp runModalForWindow:panel]; [panel makeFirstResponder:nil]; [panel orderOut:nil]; return result == 1; }
+@end
+bool editText(NSString *title, Bytes &d, bool ro) {
+    Editor *e = [[[Editor alloc] initWithTitle:title size:NSMakeSize(700, 520) readOnly:ro] autorelease]; NSView *c = [e->panel contentView]; NSRect b = [c bounds]; NSTextView *t = textIn(c, NSMakeRect(0, 52, b.size.width, b.size.height - 52)); bool cr = false; S s; for (u8 x : d) if (x == 13) cr = true; else s += (char)x;
+    [t setString:nsl(s)]; [t setEditable:!ro]; [t setAllowsUndo:YES]; plainTyping(t);      // what you type is what is saved
+    [e->panel makeFirstResponder:t]; for (;;) { if (![e run]) return false; S l; bool k = latin(str([t string]), l); if (!k && ask("Some characters do not exist on the Amiga and will be saved as _.\n\nThings like curly quotes or emoji cannot be kept.", { "Save", "Keep Editing" })) continue; Bytes o; for (char x : l) { if (x == '\n' && cr) o.push_back(13); o.push_back((u8)x); } if (o == d) return false; d.swap(o); return true; }
+}
+// ---------------------------------------------------------------- bytes
+@interface HexView : NSView { @public Bytes d; size_t at; bool low, chars, ro, changed; NSTextField *where; NSDictionary *plain; float cw, ch; } @end
+@implementation HexView
+- (BOOL)isFlipped { return YES; } - (BOOL)acceptsFirstResponder { return YES; } - (BOOL)isOpaque { return YES; }
+- (void)dealloc { [plain release]; [super dealloc]; }
+- (void)start { NSFont *f = [NSFont userFixedPitchFontOfSize:12]; plain = [[NSDictionary alloc] initWithObjectsAndKeys:f, NSFontAttributeName, [NSColor controlTextColor], NSForegroundColorAttributeName, nil]; NSSize z = [@"0000000000" sizeWithAttributes:plain]; cw = z.width / 10; ch = ceil(z.height); [self setFrameSize:NSMakeSize(cw * 78, ch * ((d.size() + 15) / 16) + 6)]; [self show]; }
+- (void)show { [where setStringValue:[NSString stringWithFormat:@"Offset %lu ($%lX) of %lu%@%@", (unsigned long)at, (unsigned long)at, (unsigned long)d.size(), d.size() % 512 == 0 && d.size() >= 901120 ? [NSString stringWithFormat:@"   Block %lu", (unsigned long)(at / 512)] : @"", ro ? @"" : chars ? @"   Typing text (Tab: hex)" : @"   Typing hex (Tab: text)"]]; [self setNeedsDisplay:YES]; [self scrollRectToVisible:NSMakeRect(0, at / 16 * ch, 10, ch + 6)]; }
+- (float)hexX:(int)i { return cw * (10 + i * 3 + (i > 7)); } - (float)charX:(int)i { return cw * (61 + i); }
+- (void)drawRect:(NSRect)r {
+    [[NSColor controlBackgroundColor] set]; NSRectFill(r); size_t a = (size_t)MAX(0, (r.origin.y - 3) / ch), b = (size_t)((r.origin.y + r.size.height) / ch) + 1; for (size_t y = a; y <= b && y * 16 < d.size(); y++) { char t[16]; float py = 3 + y * ch; if (at / 16 == y) { [[NSColor colorWithCalibratedRed:.25 green:.55 blue:1 alpha:.5] set]; int i = at % 16; NSRectFillUsingOperation(NSMakeRect([self hexX:i] + (low && !chars ? cw : 0), py, cw * (chars || low ? (chars ? 2 : 1) : 2), ch), NSCompositingOperationSourceOver); NSRectFillUsingOperation(NSMakeRect([self charX:i], py, cw, ch), NSCompositingOperationSourceOver); }
+        snprintf(t, 16, "%08lX", (unsigned long)(y * 16)); [[NSString stringWithUTF8String:t] drawAtPoint:NSMakePoint(cw * .5, py) withAttributes:plain]; for (int i = 0; i < 16 && y * 16 + i < d.size(); i++) { u8 c = d[y * 16 + i]; snprintf(t, 16, "%02X", c); [[NSString stringWithUTF8String:t] drawAtPoint:NSMakePoint([self hexX:i], py) withAttributes:plain]; [nsl(S(1, c >= 32 && c < 127 ? (char)c : c >= 161 ? (char)c : '.')) drawAtPoint:NSMakePoint([self charX:i], py) withAttributes:plain]; } }
+}
+- (void)mouseDown:(NSEvent *)e { NSPoint p = [self convertPoint:[e locationInWindow] fromView:nil]; [[self window] makeFirstResponder:self]; int y = (int)((p.y - 3) / ch); if (y < 0) return; int i = 0; bool c = p.x >= [self charX:0]; if (c) i = MIN(15, (int)((p.x - [self charX:0]) / cw)); else while (i < 15 && p.x >= [self hexX:i + 1]) i++; size_t n = (size_t)y * 16 + i; if (n < d.size()) { at = n; low = false; chars = c; [self show]; } }
+- (void)keyDown:(NSEvent *)e {
+    NSString *k = [e characters]; if (![k length] || d.empty()) return; unichar c = [k characterAtIndex:0]; long n = at; if (c == NSLeftArrowFunctionKey) n--; else if (c == NSRightArrowFunctionKey) n++; else if (c == NSUpArrowFunctionKey) n -= 16; else if (c == NSDownArrowFunctionKey) n += 16; else if (c == NSPageUpFunctionKey) n -= 256; else if (c == NSPageDownFunctionKey) n += 256; else if (c == NSHomeFunctionKey) n = 0; else if (c == NSEndFunctionKey) n = d.size() - 1;
+    else if (c == 9) { chars = !chars; low = false; [self show]; return; } else if (ro || c == 27 || ([e modifierFlags] & NSEventModifierFlagCommand)) { [super keyDown:e]; return; } else if (chars) { if (c < 32 || c > 255) { NSBeep(); return; } d[at] = (u8)c; changed = true; n++; }
+    else { int v = c >= '0' && c <= '9' ? c - '0' : c >= 'a' && c <= 'f' ? c - 'a' + 10 : c >= 'A' && c <= 'F' ? c - 'A' + 10 : -1; if (v < 0) { NSBeep(); return; } d[at] = low ? (d[at] & 0xf0) | v : (d[at] & 15) | v << 4; changed = true; if (!low) { low = true; [self show]; return; } n++; }
+    if (n < 0 || n >= (long)d.size()) { low = false; [self show]; return; } at = n; low = false; [self show];
+}
+- (void)seek:(NSTextField *)f { S q = str([f stringValue]); if (q.empty()) return; size_t v = q[0] == '$' ? strtoul(q.c_str() + 1, 0, 16) : q.compare(0, 1, "b") == 0 && d.size() >= 901120 && isdigit(q[1]) ? strtoul(q.c_str() + 1, 0, 10) * 512 : isdigit(q[0]) && q.find_first_not_of("0123456789") == S::npos ? strtoul(q.c_str(), 0, 10) : (size_t)-1; if (v == (size_t)-1) { S l; latin(q, l); for (size_t i = 0; i < d.size(); i++) { size_t p = (at + 1 + i) % d.size(), k = 0; while (k < l.size() && p + k < d.size() && tolower(d[p + k]) == tolower((u8)l[k])) k++; if (k == l.size()) { v = p; break; } } } if (v < d.size()) { at = v; low = false; [self show]; } else NSBeep(); }
+@end
+bool editHex(NSString *title, Bytes &d, bool disk, bool ro) {
+    Editor *e = [[[Editor alloc] initWithTitle:title size:NSMakeSize(680, 520) readOnly:ro] autorelease]; NSView *c = [e->panel contentView]; NSRect b = [c bounds]; HexView *v = [[[HexView alloc] initWithFrame:NSMakeRect(0, 0, 10, 10)] autorelease]; v->d = d; v->ro = ro; v->where = label(@"", NSMakeRect(12, b.size.height - 27, 420, 18), NSViewMinYMargin); [c addSubview:v->where];
+    NSSearchField *f = [[[NSSearchField alloc] initWithFrame:NSMakeRect(b.size.width - 222, b.size.height - 30, 210, 22)] autorelease]; [f setAutoresizingMask:NSViewMinXMargin | NSViewMinYMargin]; [[f cell] setPlaceholderString:disk ? @"Text, $offset or b880" : @"Text or $offset"]; [[f cell] setSendsWholeSearchString:YES]; [f setTarget:v]; [f setAction:@selector(seek:)]; [c addSubview:f];
+    NSScrollView *s = [[[NSScrollView alloc] initWithFrame:NSMakeRect(0, 52, b.size.width, b.size.height - 90)] autorelease]; [s setHasVerticalScroller:YES]; [s setHasHorizontalScroller:YES]; [s setAutoresizingMask:NSViewWidthSizable | NSViewHeightSizable]; [s setBorderType:NSBezelBorder]; [s setDocumentView:v]; [c addSubview:s]; [v start]; [e->panel makeFirstResponder:v]; if (![e run] || !v->changed) return false; d = v->d; return true;
+}
