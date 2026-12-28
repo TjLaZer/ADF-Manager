@@ -1,6 +1,6 @@
 # ADF Manager
 
-Manage your Amiga disk images on your modern computer.  View, edit and copy files on Amiga floppy disk images (ADF), on Windows and the Mac.
+Manage your Amiga disk images on your modern computer.  View, edit and copy files on Amiga floppy disk images (ADF), on PC (Windows) and the Mac.
 
 ADF Manager by TjLaZer 2026 - Windows version 1.4.6, Mac version 1.1.1
 
