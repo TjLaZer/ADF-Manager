@@ -5,6 +5,9 @@
 #include "crunch.h"
 #include <functional>
 #include <map>
+#ifndef HOST_NAME
+#define HOST_NAME "Mac"                                 // what the texts call this computer
+#endif
 typedef std::string S;                                  // UTF-8, except names that come from the engine (ISO-8859-1)
 S utf8(const S &latin); bool latin(const S &utf, S &out);        // latin: false when characters had to be replaced by '_'
 S num(long long n); S lower(S s); S baseName(const S &p); S extOf(const S &p); S stem(const S &p);

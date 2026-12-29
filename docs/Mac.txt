@@ -1,4 +1,4 @@
-ADF Manager 1.2 for Mac - by TjLaZer 2026
+ADF Manager 1.3 for Mac - by TjLaZer 2026
 
 View, edit and copy files on Amiga floppy disk images (ADF, ADZ, DMS, LHA).
 Runs on macOS Mojave (10.14) and later, on Intel and Apple Silicon.
@@ -37,10 +37,18 @@ ADDING MAC PICTURES
   Item > Convert Picture to IFF does the same for a picture on the disk,
   including Atari ST pictures, and puts the IFF next to it.
 
-NOT IN THIS VERSION YET
-  Starting an emulator.
+TEST IN FS-UAE (Command-R, or the Test button)
+  Starts FS-UAE with the disk as it is now, saved or not. It runs a copy, so
+  anything the Amiga writes does not reach your ADF. FS-UAE is a free emulator
+  from fs-uae.net; its Launcher alone is not enough.
+  Disk > FS-UAE Setup picks the Amiga model or a configuration file (.fs-uae).
+  Put your Kickstart ROMs in Documents/FS-UAE/Kickstarts; without one, FS-UAE
+  uses a substitute that not every program likes.
+  When the Amiga writes to the disk, FS-UAE keeps a small .sdf file in its Save
+  States folder. Those with _ADFMtest_ in the name can be thrown away.
 
 VERSION HISTORY
+  1.3  Test in FS-UAE
   1.2  Makes IFF pictures from PNG, JPEG, GIF, BMP and Atari ST pictures
   1.1.1  Icon Maker: Control and scroll zooms. Ready to run, no building
   1.1  Icon Maker

@@ -1,8 +1,8 @@
 # ADF Manager
 
-Manage your Amiga disk images on your modern computer.  View, edit and copy files on Amiga floppy disk images (ADF), on PC (Windows) and the Mac.
+Manage your Amiga disk images on your modern computer.  View, edit and copy files on Amiga floppy disk images (ADF), on PC (Windows), Mac and Linux.
 
-ADF Manager by TjLaZer 2026 - Windows version 1.4.6, Mac version 1.2
+ADF Manager by TjLaZer 2026 - Windows version 1.4.6, Mac version 1.3, Linux version 1.0
 
 ![Main window](docs/main.png)
 
@@ -13,11 +13,16 @@ Ready-to-use packages are in [`release/`](release/):
 | File | Contents |
 |------|----------|
 | `ADFManager_v1.4.6_Windows_TjLaZer_2026.zip` | `ADFManager.exe`, instructions and source. No install needed. |
-| `ADFManager_v1.2_Mac_TjLaZer_2026.zip` | `ADF Manager.app`, for Intel and Apple Silicon, and instructions. No install needed. |
+| `ADFManager_v1.3_Mac_TjLaZer_2026.zip` | `ADF Manager.app`, for Intel and Apple Silicon, and instructions. No install needed. |
+| `ADFManager_v1.0_Linux_TjLaZer_2026.zip` | An AppImage for 64-bit Intel and AMD, and instructions. No install needed. |
 
 The Mac app needs macOS 10.14 or later. It is not signed with a paid Apple certificate, so
 macOS stops it the first time: right-click it and choose Open. On macOS 15 and later, open it
 once, then press Open Anyway in System Settings > Privacy & Security.
+
+The Linux AppImage runs on desktops from about 2020 on (Ubuntu 20.04 or newer, and others of
+that age). Allow it to run as a program in its Properties, then double-click it. If it mentions
+FUSE, see the instructions.
 
 ## What it does
 
@@ -33,14 +38,14 @@ once, then press Open Anyway in System Settings > Privacy & Security.
   with a preview.
 - Crunches programs so that they take less room and unpack themselves when run.
 - 68000 disassembler, boot block tools and disk check.
-- Windows only for now: Test in WinUAE.
+- Test button: starts a copy of the disk in WinUAE (Windows) or FS-UAE (Mac and Linux).
 
 ![Icon Maker](docs/iconmaker.png)
 
 880 KB and 1.76 MB disks, OFS and FFS. IPF, extended ADF and hard disk images are not
 supported, and disks with their own track loader have no files to show.
 
-Full instructions: [Windows](docs/Windows.txt), [Mac](docs/Mac.txt).
+Full instructions: [Windows](docs/Windows.txt), [Mac](docs/Mac.txt), [Linux](docs/Linux.txt).
 
 ## Building
 
@@ -63,12 +68,19 @@ or on Linux, for both processors at once (see the top of the script for what it 
 bash mac/cross/build.sh
 ```
 
-`src/` holds the Windows program and the disk code that both versions share, and `mac/`
-the Mac program. The unpacker for crunched programs is in `src/amiga/`.
+**Linux**, with g++, zlib and Qt 5 or 6 (the top of the script lists the packages):
+
+```
+bash linux/build.sh
+```
+
+`src/` holds the Windows program and the disk code that all versions share, `mac/` the Mac
+program and some code the Linux version also uses, and `linux/` the Linux program. The unpacker for crunched programs is in `src/amiga/`.
 
 ## Credits
 
 Uses [ancient](https://github.com/temisu/ancient) by Teemu Suutari,
 [lhasa](https://github.com/fragglet/lhasa) by Simon Howard and
 [Capstone](https://www.capstone-engine.org/). Their licenses are in
-[`LICENSES.txt`](LICENSES.txt).
+[`LICENSES.txt`](LICENSES.txt). The Linux version also uses [Qt](https://www.qt.io/), under the
+LGPL; its license is inside the AppImage.

@@ -1,0 +1,53 @@
+ADF Manager 1.0 for Linux - by TjLaZer 2026
+
+View, edit and copy files on Amiga floppy disk images (ADF, ADZ, DMS, LHA).
+Runs on 64-bit Intel and AMD desktops from about 2020 on (Ubuntu 20.04 or
+newer, and others of that age). Nothing has to be installed.
+
+STARTING IT
+  1. Unpack this zip.
+  2. Right-click ADFManager-1.0-x86_64.AppImage, choose Properties, and turn on
+     "Allow executing file as program" (or "Is executable"). Many file managers
+     keep it on already. In a terminal: chmod +x ADFManager-1.0-x86_64.AppImage
+  3. Double-click it.
+  If it says something about FUSE, install the package fuse3, or start it with
+     ./ADFManager-1.0-x86_64.AppImage --appimage-extract-and-run
+
+USING IT
+  Open a disk, or drop one on the window. Drag files in from the file manager
+  and out to it. Drop files on a drawer to put them inside it.
+  Enter opens, F2 renames, Delete deletes, Alt+Up or Backspace goes back.
+  Every change can be undone, and nothing is written until you save. The first
+  save keeps a copy of the original next to it, ending in .bak.
+
+ICON MAKER (Ctrl+M, or the Icon Maker button)
+  Select a file or drawer to make its .info icon, or select an .info to edit it.
+  With nothing selected in the main drawer it makes Disk.info.
+  Drop, paste (Ctrl+V) or load a picture, drag on it to choose the part you
+  want, then Save to Disk. PNG, JPG, GIF, BMP, Amiga IFF and Atari ST pictures
+  work.
+  Zoom: the - Fit + buttons, Ctrl and the mouse wheel, or Ctrl + and -.
+  The wheel alone moves around a zoomed icon, with Shift sideways.
+  The right mouse button erases. Arrow keys move the picture.
+  Turn off Keep proportions to stretch the icon to the size you type.
+
+ADDING PICTURES
+  Add a PNG, JPEG, GIF or BMP and ADF Manager offers to make it an Amiga IFF.
+  Choose the size, the colors (2 to 256, HAM, HAM8) and see the result first.
+  Item > Make Pictures IFF When Adding: Ask, Always or Never.
+  Item > Convert Picture to IFF does the same for a picture on the disk,
+  including Atari ST pictures, and puts the IFF next to it.
+
+TEST IN FS-UAE (Ctrl+R, or the Test button)
+  Starts FS-UAE with the disk as it is now, saved or not. It runs a copy, so
+  anything the Amiga writes does not reach your ADF. FS-UAE is a free emulator;
+  most systems have it in their software store as fs-uae. The Flatpak version
+  is found too.
+  Disk > FS-UAE Setup picks the Amiga model or a configuration file (.fs-uae).
+
+SOUNDS
+  Amiga sounds play through a player your system has: pw-play, paplay, aplay,
+  ffplay or play.
+
+VERSION HISTORY
+  1.0  Initial release, with everything the Mac version 1.3 has

@@ -196,3 +196,11 @@ struct NSFastEnumerationState { unsigned long state; id __unsafe_unretained *ite
 @interface NSArray (Each) - (NSUInteger)countByEnumeratingWithState:(NSFastEnumerationState *)s objects:(id *)b count:(NSUInteger)n; @end
 @interface NSButton (Each) - (void)setKeyEquivalentModifierMask:(NSUInteger)m; @end
 @interface NSCell (Each) - (void)editWithFrame:(NSRect)r inView:(NSView *)v editor:(NSText *)t delegate:(id)d event:(NSEvent *)e; - (void)selectWithFrame:(NSRect)r inView:(NSView *)v editor:(NSText *)t delegate:(id)d start:(NSInteger)a length:(NSInteger)n; @end
+@interface NSTask : NSObject - (void)setLaunchPath:(NSString *)p; - (void)setArguments:(NSArray *)a; - (void)launch; - (void)waitUntilExit; - (int)terminationStatus; @end
+@interface NSWorkspace : NSObject + (NSWorkspace *)sharedWorkspace; - (NSString *)fullPathForApplication:(NSString *)n; @end
+extern "C" NSString *NSHomeDirectory(void);
+@interface NSArray (Emu) - (NSArray *)arrayByAddingObjectsFromArray:(NSArray *)a; @end
+@interface NSMenu (Emu) - (void)setDelegate:(id)d; @end
+@interface NSSavePanel (Emu) - (void)setMessage:(NSString *)m; @end
+@interface NSString (Emu) - (NSString *)stringByDeletingLastPathComponent; - (NSString *)stringByDeletingPathExtension; - (BOOL)hasSuffix:(NSString *)s; - (NSRange)rangeOfString:(NSString *)s; @end
+@interface NSFileManager (Emu) - (BOOL)fileExistsAtPath:(NSString *)p; @end

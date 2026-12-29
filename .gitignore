@@ -3,3 +3,4 @@ src/obj/
 *.app/
 build-log.txt
 .DS_Store
+/linux/ADFManager

@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=ADF Manager
+Comment=View, edit and copy files on Amiga floppy disk images
+Exec=ADFManager %f
+Icon=adfmanager
+Terminal=false
+Categories=Utility;
+Keywords=Amiga;ADF;floppy;
+StartupWMClass=ADFManager

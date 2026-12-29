@@ -9,7 +9,7 @@
 struct WheelZoom {                                      // turns wheel, ball and trackpad movement into single zoom steps
     double sum, last, stepped; int turn(double d, bool fine, double t) { if (!d) return 0; if (t - last > .3 || (sum > 0) != (d > 0)) sum = 0; bool fresh = t - last > .3; last = t; sum += fine ? d : d > 0 ? 24 : -24; if ((fabs(sum) < 24 && !(fresh && fabs(sum) >= 1)) || t - stepped < (fine ? .1 : .03)) return 0; int s = sum > 0 ? 1 : -1; sum = 0; stepped = t; return s; }
 };
-struct IconSource { IconImage src; double cx, cy, cw, ch; int unit; bool exact; };
+struct IconSource { IconImage src; double cx = 0, cy = 0, cw = 0, ch = 0; int unit = 1; bool exact = false; };
 struct IconSnap { IconImage a, b; bool full = false; IconSource s[2]; int look = 0; };
 struct IconWork {
     typedef std::string string; enum { GLOW = 4 };
