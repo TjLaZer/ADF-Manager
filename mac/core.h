@@ -16,12 +16,14 @@ bool textFits(const Bytes &d);
 struct Hooks {                                          // filled in by the windows (or by a test)
     std::function<int(const S &text, const std::vector<S> &buttons)> ask;    // number of the button pressed
     std::function<void(const S &)> tell, status; std::function<S(const S &)> compose;       // compose: accents as single characters
+    std::function<bool(const Bytes &, Picture &)> decode;                    // PNG and so on
+    std::function<int(const S &name, const Picture &, bool many, bool &all, bool &always, IffOptions &, Bytes &iff)> picture;     // 0 make an IFF, 1 add as it is, 2 cancel
     std::function<int(const S &name, bool many, bool &always)> crunch;       // 0 crunch, 1 add as it is, 2 cancel
 };
 struct Snap { Bytes img; std::vector<S> cwd; };
 class Disk {
 public:
-    Adf A; bool open = false, dirty = false, gz = false, backup = true; S file, suggest; std::vector<S> cwd; std::vector<Snap> undo, redo; Hooks h; int crunchMode = 0; S temp; int tempNo = 0;
+    Adf A; bool open = false, dirty = false, gz = false, backup = true; S file, suggest; std::vector<S> cwd; std::vector<Snap> undo, redo; Hooks h; int crunchMode = 0, picMode = 0; IffOptions picOpt = { 1, 4, 0, true }; S temp; int tempNo = 0;
     std::map<int, std::pair<Kind, S> > kinds;           // by header block
     S title() const; int here(); int dirOf(const std::vector<S> &p); std::vector<S> pathOf(int block); Kind kind(const Entry &e, S *type = 0);
     bool ready(); bool frozen() const { return !A.dos || A.readOnlyWhy() || !A.bmOk; } void oops() { h.tell(utf8(A.err)); }
@@ -33,7 +35,7 @@ public:
     bool setLabel(const S &n); bool boot(int what, const Bytes *b = 0); bool repair(); bool sectors(const Bytes &d); S check(); bool crunch(const std::vector<Entry> &v);
     bool content(const Entry &e, Bytes &d, bool &unpacked, S &packer);
 private:
-    struct Meta { S rel, com; u32 prot; AmiDate d; }; struct Import { std::map<S, Meta> meta; S prob; int replace = -1; std::vector<S> made; int crunch = 0, crunched = 0; long long was = 0, is = 0; bool many = false; };
+    struct Meta { S rel, com; u32 prot; AmiDate d; }; struct Import { std::map<S, Meta> meta; S prob; int replace = -1; std::vector<S> made; int crunch = 0, crunched = 0, pic = 0; long long was = 0, is = 0; bool many = false; };
     struct Change { Disk &k; Snap s; bool kept = false; Change(Disk &d) : k(d) { s.img = d.A.img; s.cwd = d.cwd; } void keep(); ~Change(); };
     bool extractOne(const Entry &e, const S &dir, const S &rel, std::vector<Meta> *mt, S &prob, int depth); bool tally(const S &p, long long &blocks, int depth); bool importOne(const S &p, int dir, const S &root, Import &im, bool top); void loadMeta(const S &p, Import &im, S &root); S fit(const S &mac, S &prob); bool inSystem(int dir); bool good(const S &utf, S &out);
 };

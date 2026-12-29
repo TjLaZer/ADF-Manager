@@ -30,17 +30,20 @@ static bool raw(NSBitmapImageRep *r, IconImage &o) {            // the stored va
     const unsigned char *d = [r bitmapData]; if (!d) return false; bool back = (f & 1 << 9) && bpp == 4, first = f & 1, straight = f & 2; o.w = w; o.h = h; o.px.resize((size_t)w * h);
     for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) { const unsigned char *p = d + (size_t)y * row + x * bpp; u32 c[4], a = 255; for (int k = 0; k < bpp; k++) c[k] = p[back ? bpp - 1 - k : k]; int at = first && bpp > col ? 1 : 0; if (al) a = c[first ? 0 : col]; u32 v[3]; for (int k = 0; k < 3; k++) { v[k] = c[at + (col == 3 ? k : 0)]; if (al && !straight && a && a < 255) v[k] = std::min(255u, (v[k] * 255 + a / 2) / a); } o.px[(size_t)y * w + x] = a << 24 | v[0] << 16 | v[1] << 8 | v[2]; } return true;
 }
-static bool fromRep(NSBitmapImageRep *r, IconImage &o) {
-    if (!r) return false; long w = [r pixelsWide], h = [r pixelsHigh]; if (w < 1 || h < 1 || w > 20000 || h > 20000) return false;
+static bool fromRep(NSBitmapImageRep *r, IconImage &o, int most, int &fw, int &fh) {
+    if (!r) return false; long w = [r pixelsWide], h = [r pixelsHigh]; if (w < 1 || h < 1 || w > 20000 || h > 20000) return false; fw = (int)w; fh = (int)h;
 #ifndef GNUSTEP
     NSColorSpace *c = [r colorSpace], *want = [NSColorSpace sRGBColorSpace]; if (c && ![c isEqual:want] && ![c isEqual:[NSColorSpace deviceRGBColorSpace]] && ![c isEqual:[NSColorSpace genericRGBColorSpace]] && [c colorSpaceModel] != NSColorSpaceModelGray) { NSBitmapImageRep *q = [r bitmapImageRepByConvertingToColorSpace:want renderingIntent:NSColorRenderingIntentDefault]; if (q) r = q; }     // photos and screenshots in other color profiles
 #endif
     if (!raw(r, o)) { NSBitmapImageRep *t = [[[NSBitmapImageRep alloc] initWithBitmapDataPlanes:NULL pixelsWide:w pixelsHigh:h bitsPerSample:8 samplesPerPixel:4 hasAlpha:YES isPlanar:NO colorSpaceName:NSDeviceRGBColorSpace bytesPerRow:w * 4 bitsPerPixel:32] autorelease]; if (!t) return false; NSGraphicsContext *g = [NSGraphicsContext graphicsContextWithBitmapImageRep:t]; if (!g) return false; memset([t bitmapData], 0, (size_t)w * h * 4); [NSGraphicsContext saveGraphicsState]; [NSGraphicsContext setCurrentContext:g]; [r drawInRect:NSMakeRect(0, 0, w, h)]; [g flushGraphics]; [NSGraphicsContext restoreGraphicsState]; if (!raw(t, o)) return false; }
-    double k = std::max(w, h) / 1600.0; if (k > 1) o = shrink(o, std::max(1, (int)(w / k)), std::max(1, (int)(h / k))); return true;
+    double k = std::max(w, h) / (double)most; if (k > 1) o = shrink(o, std::max(1, (int)(w / k)), std::max(1, (int)(h / k))); return true;
+}
+bool macImage(const Bytes &d, int most, IconImage &o, int &fw, int &fh) {
+    NSBitmapImageRep *best = nil; for (id r in [NSBitmapImageRep imageRepsWithData:[NSData dataWithBytes:&d[0] length:d.size()]]) if ([r isKindOfClass:[NSBitmapImageRep class]] && [r pixelsWide] > (best ? [best pixelsWide] : 0)) best = r; return fromRep(best, o, most, fw, fh);
 }
 static bool decode(const Bytes &d, const S &name, IconImage &o) {
     if (d.empty()) return false; Picture p; S e, n; if (loadIlbm(d, p, e) || (!windowsPicture(d) && loadSt(d, name, p, e))) { o = IconWork::fromPicture(p); return true; } if (isPacked(d)) { Bytes u; if (unpack(d, u, n, e) && loadIlbm(u, p, e)) { o = IconWork::fromPicture(p); return true; } }
-    NSBitmapImageRep *best = nil; for (id r in [NSBitmapImageRep imageRepsWithData:[NSData dataWithBytes:&d[0] length:d.size()]]) if ([r isKindOfClass:[NSBitmapImageRep class]] && [r pixelsWide] > (best ? [best pixelsWide] : 0)) best = r; return fromRep(best, o);
+    int w, h; return macImage(d, 1600, o, w, h);
 }
 // ---------------------------------------------------------------- drawing helpers
 static NSColor *rgb(u32 c, float a = 1) { return [NSColor colorWithDeviceRed:(c >> 16 & 255) / 255. green:(c >> 8 & 255) / 255. blue:(c & 255) / 255. alpha:a]; }
