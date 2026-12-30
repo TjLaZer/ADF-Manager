@@ -153,6 +153,20 @@ bool Adf::read(const Entry &e0, Bytes &out) {
     if (!good) err = "\"" + e.name + "\" is damaged on this disk (bad block chain or checksum).";
     return good;
 }
+std::vector<std::string> Adf::filesUsing(const std::vector<int> &bad) const {
+    std::vector<std::string> o; if (!dos || archive) return o; std::vector<char> is(nb), seen(nb); for (size_t i = 0; i < bad.size(); i++) if (bad[i] >= 0 && bad[i] < nb) is[bad[i]] = 1;
+    std::vector<std::pair<int, std::string> > todo(1, std::make_pair(root, std::string()));
+    while (!todo.empty()) {
+        int d = todo.back().first; std::string at = todo.back().second; todo.pop_back(); std::vector<Entry> v = list(d);
+        for (size_t i = 0; i < v.size(); i++) {
+            if (seen[v[i].block]) continue; seen[v[i].block] = 1; bool hit = is[v[i].block]; std::string n = at + v[i].name;
+            if (v[i].isDir()) todo.push_back(std::make_pair(v[i].block, n + "/"));
+            if (v[i].isFile()) { std::vector<int> x, b; if (!chain(v[i].block, x, b)) hit = true; for (size_t k = 0; k < x.size(); k++) hit |= is[x[k]]; for (size_t k = 0; k < b.size(); k++) hit |= is[b[k]]; }
+            if (hit) o.push_back(n);
+        }
+    }
+    return o;
+}
 bool Adf::canWrite() {
     if (!dos) { err = "This disk has no AmigaDOS file system."; return false; }
     if (readOnlyWhy()) { err = readOnlyWhy(); return false; }

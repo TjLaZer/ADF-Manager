@@ -1,4 +1,4 @@
-ADF Manager 1.4.6 - by TjLaZer 2026
+ADF Manager 1.5.2 - by TjLaZer 2026
 =================================
 View, edit and copy files on Amiga floppy images (.adf, .adz, .dms)
 in Windows, and unpack Amiga archives (.lha).
@@ -80,6 +80,10 @@ ICON MAKER (Ctrl+I)
        Workbench 2.0 - 3.1   4 colors
        Workbench 1.x         4 colors, blue screen
        MagicWB               8 colors
+     Brightness and Contrast change how the icon is made; the picture on the left
+     stays as it was. Each of the Normal and Selected pictures can have its own
+     when they are different pictures. After Move the sliders start at 0 again,
+     from what you see.
   4. Touch it up: pencil, fill, pick color. The right mouse button erases.
      Zoom with Ctrl and wheel, or the - and + buttons; the button between them
      goes back to Fit. Move around with the scroll bars or the middle button.
@@ -104,6 +108,34 @@ DMS AND LHA
   A DMS opens as a disk; saving makes an ADF. An LHA opens as a read-only disk:
   drag files from it to another window. Unpack on an LHA that is on a disk puts
   its files in the current drawer. Making LHA or DMS files is not supported.
+
+REAL FLOPPIES (Floppy button)
+  Needs a Greaseweazle on USB with a 3.5 inch drive on it. A PC drive will do.
+  The Greaseweazle needs firmware 0.31 or newer; "gw update" updates it.
+  Drive setup   Choose the drive, and press Test with a disk in it. The port is
+                found by itself. If it is not, choose it from the list.
+  Read a floppy (Ctrl+R)
+                Reads the whole disk and opens it. Nothing on the floppy changes.
+                Sectors that will not read are tried several times. If some stay
+                bad you are told which, and which files they damage.
+                Save (Ctrl+S) keeps the disk as an ADF on your PC.
+  Write changes back to the floppy (Ctrl+W)
+                For a disk you read and then changed. Writes only the tracks that
+                differ, after making sure the same disk is still in the drive.
+  Write this disk to a floppy
+                Writes the open disk, for example an ADF, to a floppy. Everything
+                on that floppy is replaced. It does not need to be formatted.
+  Report on the last read or write
+                What happened on each track. Worth sending along with a problem.
+  Every track is read back and checked after it is written. You are told if one
+  is hard to read back, because a real Amiga may then give a read error.
+  If an Amiga gives a read error on a disk that reads fine here, use Write this
+  disk to a floppy: it refreshes every track.
+  Use DD floppies (one hole) for 880 KB disks. HD floppies do not hold them
+  reliably.
+  Only disks in the normal AmigaDOS track format work, which includes many game
+  disks without files. Copy-protected tracks cannot be read.
+  Close WinUAE, DiskFlashback or other programs that use the Greaseweazle first.
 
 TEST IN WINUAE (F5)
   Starts WinUAE with the disk as it is now, saved or not. It runs a copy, so
@@ -142,6 +174,9 @@ The src folder has the full source; build.sh builds it with MinGW-w64.
 Libraries used and their licences are in LICENSES.txt.
 
 VERSION HISTORY
+  1.5.2  Icon Editor: brightness and contrast
+  1.5.1  Floppies: stricter check after writing, weak tracks can be refreshed, report
+  1.5  Reads and writes real Amiga floppies with a Greaseweazle
   1.4.6  Icon Editor: no more crash when changing a setting with no picture loaded
          and a drawn Selected picture stays sharp when you type a size
          and Ctrl and wheel zooms, the wheel alone moves around

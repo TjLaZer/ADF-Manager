@@ -12,4 +12,4 @@ if [ ! -f obj/libthird.a ]; then
   ${P}ar rcs obj/libthird.a obj/third_*.o
 fi
 ${P}windres app.rc -O coff -o obj/app.res && ${P}g++ -std=c++17 -O2 -g1 -municode -DUNICODE -D_UNICODE -mwindows -static -Wall -Wno-misleading-indentation -Wno-missing-field-initializers -Wl,--gc-sections \
- -Ithird/ancient/api -Ithird/lhasa/public -Ithird/capstone/include main.cpp editors.cpp view.cpp formats.cpp icon.cpp iconed.cpp safety.cpp adf.cpp crunch.cpp picture.cpp pictui.cpp obj/app.res obj/libthird.a -o obj/ADFManager-debug.exe -lgdiplus -lmsimg32 -lcomctl32 -lcomdlg32 -lole32 -luuid -lshell32 -lgdi32 -lwinmm -lz && ${P}strip -o ../ADFManager.exe obj/ADFManager-debug.exe
+ -Ithird/ancient/api -Ithird/lhasa/public -Ithird/capstone/include main.cpp editors.cpp view.cpp formats.cpp icon.cpp iconed.cpp safety.cpp adf.cpp crunch.cpp picture.cpp pictui.cpp floppy.cpp floppyui.cpp obj/app.res obj/libthird.a -o obj/ADFManager-debug.exe -lgdiplus -lmsimg32 -lcomctl32 -lcomdlg32 -lole32 -luuid -lshell32 -lgdi32 -lwinmm -lsetupapi -lz && ${P}strip -o ../ADFManager.exe obj/ADFManager-debug.exe

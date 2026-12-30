@@ -2,7 +2,7 @@
 
 Manage your Amiga disk images on your modern computer.  View, edit and copy files on Amiga floppy disk images (ADF), on PC (Windows), Mac and Linux.
 
-ADF Manager by TjLaZer 2026 - Windows version 1.4.6, Mac version 1.3, Linux version 1.0
+ADF Manager by TjLaZer 2026 - Windows version 1.5.2, Mac version 1.3, Linux version 1.0
 
 ![Main window](docs/main.png)
 
@@ -12,7 +12,7 @@ Ready-to-use packages are in [`release/`](release/):
 
 | File | Contents |
 |------|----------|
-| `ADFManager_v1.4.6_Windows_TjLaZer_2026.zip` | `ADFManager.exe`, instructions and source. No install needed. |
+| `ADFManager_v1.5.2_Windows_TjLaZer_2026.zip` | `ADFManager.exe`, instructions and source. No install needed. |
 | `ADFManager_v1.3_Mac_TjLaZer_2026.zip` | `ADF Manager.app`, for Intel and Apple Silicon, and instructions. No install needed. |
 | `ADFManager_v1.0_Linux_TjLaZer_2026.zip` | An AppImage for 64-bit Intel and AMD, and instructions. No install needed. |
 
@@ -32,12 +32,15 @@ FUSE, see the instructions.
   disk image until you save.
 - Preview text, IFF pictures (with HAM and AGA), Atari ST pictures, 8SVX sounds and icons.
 - **Icon Maker**: turn a picture into a Workbench icon and touch it up pixel by pixel, for
-  OS 3.5/3.9, Workbench 2.0-3.1, Workbench 1.x and MagicWB.
+  OS 3.5/3.9, Workbench 2.0-3.1, Workbench 1.x and MagicWB. Brightness and contrast can be adjusted
+  (Windows).
 - Opens DMS, ADZ and LHA. Unpacks PowerPacker, Imploder, Crunch-Mania, RNC, XPK and others.
 - Makes IFF pictures from PNG, JPEG, GIF, BMP and Atari ST pictures, from 2 colors to HAM8,
   with a preview.
 - Crunches programs so that they take less room and unpack themselves when run.
 - 68000 disassembler, boot block tools and disk check.
+- **Real floppies** (Windows): reads and writes Amiga disks with a Greaseweazle USB adapter,
+  and checks every track it writes.
 - Test button: starts a copy of the disk in WinUAE (Windows) or FS-UAE (Mac and Linux).
 
 ![Icon Maker](docs/iconmaker.png)
@@ -81,6 +84,7 @@ program and some code the Linux version also uses, and `linux/` the Linux progra
 
 Uses [ancient](https://github.com/temisu/ancient) by Teemu Suutari,
 [lhasa](https://github.com/fragglet/lhasa) by Simon Howard and
-[Capstone](https://www.capstone-engine.org/). Their licenses are in
+[Capstone](https://www.capstone-engine.org/). The Greaseweazle support
+follows Keir Fraser's public domain [host tools](https://github.com/keirf/greaseweazle). Licenses are in
 [`LICENSES.txt`](LICENSES.txt). The Linux version also uses [Qt](https://www.qt.io/), under the
 LGPL; its license is inside the AppImage.

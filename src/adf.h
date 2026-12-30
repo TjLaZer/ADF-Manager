@@ -60,6 +60,7 @@ public:
     void installBoot(); void clearBoot();
     bool setBoot(const Bytes &b);
     void fixChecksum(int block);                    // whatever kind of block it is
+    std::vector<std::string> filesUsing(const std::vector<int> &blocks) const;  // for telling what bad sectors hit
     int parent(int block) const;                    // drawer that holds this block
     Bytes head(const Entry &e, size_t n) const;     // first bytes of a file, for a quick look
 
