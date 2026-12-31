@@ -39,7 +39,7 @@ FUSE, see the instructions.
   with a preview.
 - Crunches programs so that they take less room and unpack themselves when run.
 - 68000 disassembler, boot block tools and disk check.
-- **Real floppies** (Windows): reads and writes Amiga disks with a Greaseweazle USB adapter,
+- **Real floppies** ((Windows for now, Mac next then if I can find a tester, Linux)): reads and writes Amiga disks with a Greaseweazle USB adapter,
   and checks every track it writes.
 - Test button: starts a copy of the disk in WinUAE (Windows) or FS-UAE (Mac and Linux).
 
