@@ -35,6 +35,36 @@ namespace ancient::internal
 
 // ---
 
+#if ANCIENT_SET==1		// the Amiga version of ADF Manager keeps these in separate files, to need less memory at a time
+static std::vector<std::tuple<bool(*)(uint32_t,uint32_t),std::shared_ptr<Decompressor>(*)(const Buffer&,bool,bool),bool>> decompressors={
+	{CRMDecompressor::detectHeader,CRMDecompressor::create,true},
+	{GRNDDecompressor::detectHeader,GRNDDecompressor::create,true},
+	{IceDecompressor::detectHeader,IceDecompressor::create,true},
+	{IMPDecompressor::detectHeader,IMPDecompressor::create,true},
+	{JAMPackerDecompressor::detectHeader,JAMPackerDecompressor::create,true},
+	{PPDecompressor::detectHeader,PPDecompressor::create,true},
+	{RNCDecompressor::detectHeader,RNCDecompressor::create,true},
+	{TPWMDecompressor::detectHeader,TPWMDecompressor::create,true},
+	{StoneCrackerDecompressor::detectHeader,StoneCrackerDecompressor::create,true},
+	{ByteKillerDecompressor::detectHeader,ByteKillerDecompressor::create,true}};
+#elif ANCIENT_SET==2
+static std::vector<std::tuple<bool(*)(uint32_t,uint32_t),std::shared_ptr<Decompressor>(*)(const Buffer&,bool,bool),bool>> decompressors={
+	{DMSDecompressor::detectHeader,DMSDecompressor::create,true}};
+#elif ANCIENT_SET==3
+static std::vector<std::tuple<bool(*)(uint32_t,uint32_t),std::shared_ptr<Decompressor>(*)(const Buffer&,bool,bool),bool>> decompressors={
+	{BZIP2Decompressor::detectHeader,BZIP2Decompressor::create,true},
+	{CompactDecompressor::detectHeader,CompactDecompressor::create,false},
+	{CompressDecompressor::detectHeader,CompressDecompressor::create,true},
+	{DEFLATEDecompressor::detectHeader,DEFLATEDecompressor::create,true},
+	{FreezeDecompressor::detectHeader,FreezeDecompressor::create,true},
+	{LOBDecompressor::detectHeader,LOBDecompressor::create,true},
+	{MMCMPDecompressor::detectHeader,MMCMPDecompressor::create,true},
+	{PackDecompressor::detectHeader,PackDecompressor::create,true},
+	{PMCDecompressor::detectHeader,PMCDecompressor::create,true},
+	{SCOCompressDecompressor::detectHeader,SCOCompressDecompressor::create,true},
+	{VicXDecompressor::detectHeader,VicXDecompressor::create,true},
+	{XPKMain::detectHeader,XPKMain::create,true}};
+#else
 static std::vector<std::tuple<bool(*)(uint32_t,uint32_t),std::shared_ptr<Decompressor>(*)(const Buffer&,bool,bool),bool>> decompressors={
 	{BZIP2Decompressor::detectHeader,BZIP2Decompressor::create,true},
 	{CompactDecompressor::detectHeader,CompactDecompressor::create,false},
@@ -60,6 +90,7 @@ static std::vector<std::tuple<bool(*)(uint32_t,uint32_t),std::shared_ptr<Decompr
 	// Formats with missing id / uncertain detection - they are last
 	{StoneCrackerDecompressor::detectHeader,StoneCrackerDecompressor::create,true},
 	{ByteKillerDecompressor::detectHeader,ByteKillerDecompressor::create,true}};
+#endif
 
 std::shared_ptr<Decompressor> Decompressor::createInternal(const Buffer &packedData,bool exactSizeKnown,bool verify,bool scanOnly)
 {

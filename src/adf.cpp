@@ -3,7 +3,11 @@
 #include <stdio.h>
 #include <stdarg.h>
 #include <algorithm>
+#ifdef AMIGA
+static inline u32 g(const u8 *p) { return *(const u32 *)p; }       // blocks start at even addresses
+#else
 static u32 g(const u8 *p) { return (u32)p[0] << 24 | p[1] << 16 | p[2] << 8 | p[3]; }
+#endif
 static void s(u8 *p, u32 v) { p[0] = v >> 24; p[1] = v >> 16; p[2] = v >> 8; p[3] = v; }
 static std::string fmt(const char *f, ...) {
     char t[512]; va_list a; va_start(a, f); vsnprintf(t, sizeof t, f, a); va_end(a); return t;
@@ -27,7 +31,7 @@ static u32 bootsum(const u8 *p) {
     return ~t;
 }
 
-bool Adf::load(const Bytes &d) {
+bool Adf::load(const DiskImg &d) {
     if (d.size() >= 8) {
         if (!memcmp(&d[0], "UAE-", 4)) { err = "This is an extended ADF (raw/protected tracks). Only standard ADFs hold files that can be edited."; return false; }
         if (!memcmp(&d[0], "CAPS", 4)) { err = "This is an IPF image, not an ADF."; return false; }
@@ -38,10 +42,11 @@ bool Adf::load(const Bytes &d) {
     img = d; nb = d.size() >= 1802240 ? 3520 : 1760; root = nb / 2; rescan(); return true;
 }
 void Adf::rescan() {
+    auto b = [this](int n) { return ((const Adf *)this)->b(n); };       // reading must not make the image copy a block
     if (archive) return;
     fs = -1; dos = bmOk = false; errors = 0; ref.assign(nb, 0);
     const u8 *r = b(root);
-    if (!memcmp(&img[0], "DOS", 3) && img[3] < 8) fs = img[3];
+    const u8 *z = b(0); if (!memcmp(z, "DOS", 3) && z[3] < 8) fs = z[3];
     dos = fs >= 0 && fs < 6 && g(r) == 2 && secOf(r) == 1 && total(r) == 0 && g(r + 12) == 72;
     if (!dos) return;
     int m = bmBlock();
@@ -140,6 +145,7 @@ bool Adf::chain(int h, std::vector<int> &ext, std::vector<int> &data) const {
     return true;
 }
 bool Adf::read(const Entry &e0, Bytes &out) {
+    auto b = [this](int n) { return ((const Adf *)this)->b(n); };       // reading must not make the image copy a block
     out.clear(); Entry e = e0;
     if (archive) { const Node *k = nd(e.block); if (!k || !k->e.isFile()) { err = "Not a file."; return false; } out = k->data; if (!k->good) err = "\"" + e.name + "\" is damaged in this archive."; return k->good; }
     if (e.sec == -4) { if (!entry(g(b(e.block) + 468), e) || !e.isFile()) { err = "The link points to a file that is missing."; return false; } }
@@ -284,6 +290,7 @@ bool Adf::rebuildMap() {
 void Adf::note(std::vector<std::string> *rep, const std::string &t) { errors++; if (rep) rep->push_back(t); }
 // Visit everything reachable from the root, counting block use and collecting problems.
 void Adf::walk(std::vector<std::string> *rep) {
+    auto b = [this](int n) { return ((const Adf *)this)->b(n); };       // reading must not make the image copy a block
     ref.assign(nb, 0); errors = 0; ref[root] = 1; if (bmBlock()) ref[bmBlock()]++;
     std::vector<int> todo(1, root); std::vector<std::string> path(1, "");
     std::vector<char> seen(nb); seen[root] = 1;
@@ -339,7 +346,7 @@ void Adf::fixChecksum(int n) {
     else if (n < nb && n == bmBlock()) sum(n, 0);
     else if (n < nb) sum(n);
 }
-Bytes Adf::format(const std::string &label, int fs, bool hd, bool boot, AmiDate now) {
+DiskImg Adf::format(const std::string &label, int fs, bool hd, bool boot, AmiDate now) {
     Adf a; a.nb = hd ? 3520 : 1760; a.root = a.nb / 2; a.img.assign(a.nb * 512, 0); a.ref.assign(a.nb, 0); a.fs = fs;
     memcpy(&a.img[0], "DOS", 3); a.img[3] = fs; if (boot) a.installBoot();
     u8 *r = a.b(a.root); s(r, 2); s(r + 12, 72); s(r + 312, 0xffffffff); s(r + 316, a.root + 1);

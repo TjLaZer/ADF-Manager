@@ -17,7 +17,13 @@ public:
 	ForwardOutputStreamBase(Buffer &buffer,size_t startOffset);
 	virtual ~ForwardOutputStreamBase() noexcept=default;
 
-	void writeByte(uint8_t value);
+	// ADF Manager: the usual case without calls, the rest as before
+	void writeByte(uint8_t value)
+	{
+		if (_currentOffset<_fastEnd) _fast[_currentOffset++]=value;
+			else writeByteSlow(value);
+	}
+	void writeByteSlow(uint8_t value);
 
 	uint8_t copy(size_t distance,size_t count);
 	uint8_t copy(size_t distance,size_t count,const Buffer &prevBuffer);
@@ -34,6 +40,8 @@ protected:
 	Buffer		&_buffer;
 	size_t		_startOffset;
 	size_t		_currentOffset;
+	uint8_t		*_fast{nullptr};
+	size_t		_fastEnd{0};
 };
 
 class ForwardOutputStream : public ForwardOutputStreamBase
@@ -75,7 +83,12 @@ public:
 	BackwardOutputStream(Buffer &buffer,size_t startOffset,size_t endOffset);
 	~BackwardOutputStream() noexcept=default;
 
-	void writeByte(uint8_t value);
+	void writeByte(uint8_t value)
+	{
+		if (_currentOffset>_startOffset) _fast[--_currentOffset]=value;
+			else writeByteSlow(value);
+	}
+	void writeByteSlow(uint8_t value);
 
 	uint8_t copy(size_t distance,size_t count);
 	uint8_t copy(size_t distance,size_t count,uint8_t defaultChar);
@@ -88,6 +101,7 @@ private:
 	size_t		_startOffset;
 	size_t		_currentOffset;
 	size_t		_endOffset;
+	uint8_t		*_fast;
 };
 
 }

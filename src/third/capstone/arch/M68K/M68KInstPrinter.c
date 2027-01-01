@@ -154,8 +154,8 @@ static void printAddressingMode(SStream* O, unsigned int pc, const cs_m68k* inst
 		case M68K_AM_REGI_ADDR_PRE_DEC: SStream_concat(O, "-(a%d)", (op->reg - M68K_REG_A0)); break;
 		case M68K_AM_REGI_ADDR_DISP: SStream_concat(O, "%s$%x(a%d)", op->mem.disp < 0 ? "-" : "", abs(op->mem.disp), (op->mem.base_reg - M68K_REG_A0)); break;
 		case M68K_AM_PCI_DISP: SStream_concat(O, "$%x(pc)", pc + 2 + op->mem.disp); break;
-		case M68K_AM_ABSOLUTE_DATA_SHORT: SStream_concat(O, "$%x.w", op->imm); break;
-		case M68K_AM_ABSOLUTE_DATA_LONG: SStream_concat(O, "$%x.l", op->imm); break;
+		case M68K_AM_ABSOLUTE_DATA_SHORT: SStream_concat(O, "$%x.w", (unsigned)op->imm); break;
+		case M68K_AM_ABSOLUTE_DATA_LONG: SStream_concat(O, "$%x.l", (unsigned)op->imm); break;
 		case M68K_AM_IMMEDIATE:
 			 if (inst->op_size.type == M68K_SIZE_TYPE_FPU) {
 #if defined(_KERNEL_MODE)
@@ -163,6 +163,10 @@ static void printAddressingMode(SStream* O, unsigned int pc, const cs_m68k* inst
 				 SStream_concat(O, "#<float_point_unsupported>");
 				 break;
 #else
+#ifdef AMIGA		// no decimal fractions in this printf
+				 if (inst->op_size.fpu_size == M68K_FPU_SIZE_SINGLE) { union { float f; unsigned u; } v; v.f = op->simm; SStream_concat(O, "#$%08x", v.u); break; }
+				 if (inst->op_size.fpu_size == M68K_FPU_SIZE_DOUBLE) { union { double f; unsigned u[2]; } v; v.f = op->dimm; SStream_concat(O, "#$%08x%08x", v.u[0], v.u[1]); break; }
+#endif
 				 if (inst->op_size.fpu_size == M68K_FPU_SIZE_SINGLE)
 					 SStream_concat(O, "#%f", op->simm);
 				 else if (inst->op_size.fpu_size == M68K_FPU_SIZE_DOUBLE)
@@ -172,7 +176,7 @@ static void printAddressingMode(SStream* O, unsigned int pc, const cs_m68k* inst
 				 break;
 #endif
 			 }
-			 SStream_concat(O, "#$%x", op->imm);
+			 SStream_concat(O, "#$%x", (unsigned)op->imm);
 			 break;
 		case M68K_AM_PCI_INDEX_8_BIT_DISP:
 			SStream_concat(O, "$%x(pc,%s%s.%c)", pc + 2 + op->mem.disp, s_spacing, getRegName(op->mem.index_reg), op->mem.index_size ? 'l' : 'w');
@@ -287,7 +291,7 @@ void M68K_printInst(MCInst* MI, SStream* O, void* PrinterInfo)
 
 	if (MI->Opcode == M68K_INS_INVALID) {
 		if (ext->op_count)
-			SStream_concat(O, "dc.w $%x", ext->operands[0].imm);
+			SStream_concat(O, "dc.w $%x", (unsigned)ext->operands[0].imm);
 		else
 			SStream_concat(O, "dc.w $<unknown>");
 		return;

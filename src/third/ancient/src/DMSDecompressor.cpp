@@ -176,7 +176,8 @@ void DMSDecompressor::decompressImpl(Buffer &rawData,bool verify,uint32_t &resta
 {
 	if (rawData.size()<_rawSize)
 		throw DecompressionError();
-	MemoryBuffer contextBuffer{_contextBufferSize};
+	MemoryBuffer contextMemory{_contextBufferSize};
+	uint8_t *contextBuffer{contextMemory.data()};		// every index is masked to its size
 	MemoryBuffer tmpBuffer{_tmpBufferSize};
 	uint32_t limitedDecompress{~0U};
 
@@ -263,7 +264,7 @@ void DMSDecompressor::decompressImpl(Buffer &rawData,bool verify,uint32_t &resta
 	{
 		if (doInitContext)
 		{
-			if (_contextBufferSize) std::memset(contextBuffer.data(),0,_contextBufferSize);
+			if (_contextBufferSize) std::memset(contextBuffer,0,_contextBufferSize);
 			contextLocation=0;
 			deepDecoder.reset();
 			doInitContext=false;
@@ -273,7 +274,9 @@ void DMSDecompressor::decompressImpl(Buffer &rawData,bool verify,uint32_t &resta
 	auto checksum=[](const Buffer &src,uint32_t offset,uint32_t srcLength)->uint16_t
 	{
 		uint16_t ret{0};
-		for (uint32_t i=0;i<srcLength;i++) ret+=uint16_t(src[i+offset]);
+		if (OverflowCheck::sum(offset,srcLength)>src.size()) throw Buffer::OutOfBoundsError();
+		const uint8_t *p{src.data()+offset};
+		for (uint32_t i=0;i<srcLength;i++) ret+=*p++;
 		return ret;
 	};
 

@@ -21,7 +21,7 @@ o="$T/$(echo "$1" | tr / _).o"
 case "$1" in *.c) c="clang";; *) c="clang++ -std=c++17";; esac
 $c $FLAGS -ferror-limit=0 -fno-caret-diagnostics -c "$1" -o "$o" 2> "$o.log" || { cat "$o.log"; echo "Failed: $1"; exit 1; }
 X
-{ find src/third -name '*.c' -o -name '*.cpp' | grep -v -e lh_new_decoder.c -e tree_decode.c -e pma_common.c -e bit_stream_reader.c -e lha_arch_win32.c; ls src/adf.cpp src/crunch.cpp src/formats.cpp src/icon.cpp src/picture.cpp mac/*.c mac/*.cpp mac/*.mm; } | xargs -P "$(sysctl -n hw.ncpu 2>/dev/null || echo 4)" -n 1 sh "$T/one.sh" > "$T/log" 2>&1
+{ find src/third -name '*.c' -o -name '*.cpp' | grep -v -e lh_new_decoder.c -e tree_decode.c -e pma_common.c -e bit_stream_reader.c -e lha_arch_win32.c; ls src/adf.cpp src/crunch.cpp src/formats.cpp src/basic.cpp src/imploder.cpp src/icon.cpp src/picture.cpp mac/*.c mac/*.cpp mac/*.mm; } | xargs -P "$(sysctl -n hw.ncpu 2>/dev/null || echo 4)" -n 1 sh "$T/one.sh" > "$T/log" 2>&1
 if [ $? -ne 0 ]; then cp "$T/log" build-log.txt; grep -E "error:|Failed" "$T/log" | head -40; echo; echo "It did not build. Please send the file build-log.txt from this folder to Claude."; exit 1; fi; rm -f build-log.txt
 A="$T/ADF Manager.app"; mkdir -p "$A/Contents/MacOS" "$A/Contents/Resources"
 if ! clang++ $ARCH -mmacosx-version-min=$MIN "$T"/*.o -framework Cocoa -lz -o "$A/Contents/MacOS/ADFManager" 2> "$T/log"; then cp "$T/log" build-log.txt; cat "$T/log"; echo; echo "It did not link. Please send the file build-log.txt from this folder to Claude."; exit 1; fi

@@ -11,7 +11,8 @@ ForwardInputStream::ForwardInputStream(const Buffer &buffer,size_t startOffset,s
 	_buffer{buffer},
 	_currentOffset{startOffset},
 	_endOffset{endOffset},
-	_overrunAllowance{overrunAllowance}
+	_overrunAllowance{overrunAllowance},
+	_data{buffer.data()}
 {
 	if (_currentOffset>_endOffset || _currentOffset>_buffer.size() || _endOffset>_buffer.size())
 		throw Decompressor::DecompressionError();
@@ -27,7 +28,7 @@ void ForwardInputStream::reset(size_t startOffset,size_t endOffset)
 	if (_linkedInputStream) _linkedInputStream->setEndOffset(_currentOffset);
 }
 
-uint8_t ForwardInputStream::readByte()
+uint8_t ForwardInputStream::readByteSlow()
 {
 	if (_currentOffset>=_endOffset)
 	{
@@ -52,6 +53,12 @@ uint16_t ForwardInputStream::readBE16()
 
 uint32_t ForwardInputStream::readBE32()
 {
+	if (!_linkedInputStream && _currentOffset<=_endOffset && _endOffset-_currentOffset>=4U)
+	{
+		const uint8_t *p{_data+_currentOffset};
+		_currentOffset+=4U;
+		return (uint32_t(p[0])<<24)|(uint32_t(p[1])<<16)|(uint32_t(p[2])<<8)|p[3];
+	}
 	uint32_t b0{readByte()};
 	uint32_t b1{readByte()};
 	uint32_t b2{readByte()};
@@ -96,13 +103,14 @@ void ForwardInputStream::setOffset(size_t offset)
 BackwardInputStream::BackwardInputStream(const Buffer &buffer,size_t startOffset,size_t endOffset) :
 	_buffer{buffer},
 	_currentOffset{endOffset},
-	_endOffset{startOffset}
+	_endOffset{startOffset},
+	_data{buffer.data()}
 {
 	if (_currentOffset<_endOffset || _currentOffset>buffer.size() || _endOffset>buffer.size())
 		throw Decompressor::DecompressionError();
 }
 
-uint8_t BackwardInputStream::readByte()
+uint8_t BackwardInputStream::readByteSlow()
 {
 	if (_currentOffset<=_endOffset)
 		throw Decompressor::DecompressionError();
@@ -120,6 +128,12 @@ uint16_t BackwardInputStream::readBE16()
 
 uint32_t BackwardInputStream::readBE32()
 {
+	if (!_linkedInputStream && _currentOffset>=_endOffset && _currentOffset-_endOffset>=4U)
+	{
+		_currentOffset-=4U;
+		const uint8_t *p{_data+_currentOffset};
+		return (uint32_t(p[0])<<24)|(uint32_t(p[1])<<16)|(uint32_t(p[2])<<8)|p[3];
+	}
 	uint32_t b0{readByte()};
 	uint32_t b1{readByte()};
 	uint32_t b2{readByte()};

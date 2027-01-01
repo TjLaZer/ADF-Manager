@@ -29,7 +29,13 @@ public:
 
 	void reset(size_t startOffset,size_t endOffset);
 
-	uint8_t readByte();
+	// ADF Manager: the usual case without calls
+	uint8_t readByte()
+	{
+		if (_currentOffset<_endOffset && !_linkedInputStream) return _data[_currentOffset++];
+		return readByteSlow();
+	}
+	uint8_t readByteSlow();
 	uint16_t readBE16();
 	uint32_t readBE32();
 	uint16_t readLE16();
@@ -51,6 +57,7 @@ private:
 	size_t			_currentOffset;
 	size_t			_endOffset;
 	size_t			_overrunAllowance;
+	const uint8_t		*_data;
 
 	BackwardInputStream	*_linkedInputStream{nullptr};
 };
@@ -63,7 +70,12 @@ public:
 	BackwardInputStream(const Buffer &buffer,size_t startOffset,size_t endOffset);
 	~BackwardInputStream() noexcept=default;
 
-	uint8_t readByte();
+	uint8_t readByte()
+	{
+		if (_currentOffset>_endOffset && !_linkedInputStream) return _data[--_currentOffset];
+		return readByteSlow();
+	}
+	uint8_t readByteSlow();
 	uint16_t readBE16();
 	uint32_t readBE32();
 	uint16_t readLE16();
@@ -82,6 +94,7 @@ private:
 	const Buffer		&_buffer;
 	size_t			_currentOffset;
 	size_t			_endOffset;
+	const uint8_t		*_data;
 
 	ForwardInputStream	*_linkedInputStream{nullptr};
 };
@@ -232,6 +245,12 @@ public:
 	template<typename F>
 	uint32_t readBitsGeneric(uint32_t count,F readWord)
 	{
+		if (count==1U)
+		{
+			if (!_bufLength)
+				std::tie(_bufContent,_bufLength)=readWord();
+			return (_bufContent>>--_bufLength)&1U;
+		}
 		uint32_t ret{0};
 		if (count>32U)
 			throw Decompressor::DecompressionError();

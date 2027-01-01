@@ -1,0 +1,85 @@
+ADF Manager 1.0.5 for the Amiga                            by TjLaZer 2026
+==========================================================================
+
+View, copy and change the files on Amiga disk images (ADF), read and write
+real floppies, and make Workbench icons, on the Amiga itself.
+
+Needs Kickstart and Workbench 2.04 or newer, any processor, and 2 MB of
+memory. Nothing has to be installed: copy the drawer to your hard disk and
+double-click ADFManager. Keep IconMaker and the Parts drawer beside it.
+
+On screens with 8 or more colors and at least 350 lines the toolbar has
+pictures. On OS 3.5 and newer, PNG, JPEG, GIF and other pictures can be
+viewed through datatypes, graphics cards show them in true color, and the
+mouse wheel works.
+
+
+OPENING
+  Drag an ADF icon onto the window, use Open, or start it from a Shell:
+  ADFManager DH1:Games/Disk.adf
+  It also opens DMS, ADZ and LHA files. LHA archives are read only.
+
+FILES
+  Add, or drag icons onto the window (onto a drawer in the list to put them
+  there). Dragged files and drawers bring their .info file along. Copy
+  saves the selected files to a drawer on your Amiga, with
+  their dates, protection bits and comments.
+  Shift-click selects more files. Drag files onto a drawer or the tree on
+  the left to move them. Type the first letters of a name to jump to it.
+  Double-click shows a file: text, pictures (IFF, HAM, Atari ST), sounds,
+  or its bytes. A picture window closes with its close gadget or Esc. The
+  maximize icon in its title bar (or F) shows it over the whole
+  screen until you click or press a key. With fewer than 64 colors on
+  Workbench it goes full screen at once.
+  "Edit in a Text Editor" uses the editor named in ENV:EDITOR, or the one
+  your Workbench has. Save there, close it, and the disk gets the new text.
+
+SAVING
+  Nothing is written until you choose Save. Every change can be undone.
+  The first save keeps the old disk as a .bak file (Project menu).
+
+AMIGABASIC
+  Programs saved by AmigaBASIC show as a listing. Item > Paste as BASIC
+  Program makes one from the text in the clipboard. It is saved as plain
+  text, which AmigaBASIC loads as well; so are programs you edit.
+  Programs saved with the P (protected) option cannot be listed.
+
+UNPACK, CRUNCH, CODE
+  Unpack opens files crunched with PowerPacker, Imploder, CrunchMania, RNC,
+  StoneCracker, XPK and many others. It also turns programs crunched by the
+  Imploder back into normal ones (not those that need explode.library).
+  Item > Crunch makes a program smaller and it still runs by itself; Undo
+  brings the original back. "Smallest" is ADF Manager's own way. "File with
+  Imploder" packs any file to IMP!, for programs that can read that. An
+  A1200 crunches about 1 KB a second, so big files take a while. Code shows
+  the 68000 instructions of a program or boot block.
+
+REAL FLOPPIES
+  Disk > Read a Real Floppy makes an image of the disk in DF0: to DF3:.
+  Disk > Write to a Real Floppy erases the disk in the drive and writes
+  the image to it, then compares it. DD and HD disks. Copy-protected
+  disks cannot be read.
+
+ICON MAKER
+  Load a picture, drag a box over the part you want, and save. It makes
+  OS 3.5/3.9 color icons with a glow, and icons for WB 2/3, WB 1.x and
+  MagicWB. The left button draws on the icon, the right button erases.
+  Pattern mixes two colors in a checker or a gradient, for Fill and for
+  Pencil (gradients: Fill only). Pick the first color with the left button
+  and the second with the right. With 4 colors the checkers of every two
+  of them are shown beside the colors, ready to pick.
+  In the preview, click Normal to see it selected; the right button shows
+  both at 1x, 2x or as large as fits.
+  On a Workbench with few colors it opens a screen of its own.
+  It also runs alone, and opens .info files to change them.
+
+MEMORY
+  A whole disk is kept in memory, about 900 KB. With 2 MB, big DMS files
+  and crunched files with rare formats can run out of memory; the program
+  says so and changes nothing.
+
+Settings are kept in ENVARC:ADFManager.prefs.
+
+Free to use and share. No warranty: keep copies of disks that matter.
+Parts by others are listed in LICENSES.
+github.com/TjLaZer/ADF-Manager

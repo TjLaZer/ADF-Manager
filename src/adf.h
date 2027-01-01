@@ -4,8 +4,18 @@
 #include <string>
 #include <vector>
 #include <stdint.h>
+#include <string.h>
+#ifdef AMIGA
+typedef unsigned char u8; typedef unsigned int u32;     // the same kinds as elsewhere
+#else
 typedef uint8_t u8; typedef uint32_t u32;
+#endif
 typedef std::vector<u8> Bytes;
+#ifdef AMIGA
+#include "../amiga/image.h"                             // keeps only what changed, for undo in little memory
+#else
+typedef Bytes DiskImg;
+#endif
 
 struct AmiDate { int days, mins, ticks; };
 struct Entry {
@@ -20,7 +30,7 @@ struct Entry {
 
 class Adf {
 public:
-    Bytes img;
+    DiskImg img;
     int nb = 0, root = 0;           // blocks in volume, root block
     int fs = -1;                    // dos type 0..7, or -1
     bool dos = false;               // readable AmigaDOS volume
@@ -28,9 +38,9 @@ public:
     int errors = 0;                 // problems seen by the last scan
     std::string err;                // last failure, for the user
 
-    bool load(const Bytes &b);      // false: not a floppy image (see err)
+    bool load(const DiskImg &b);      // false: not a floppy image (see err)
     void rescan();
-    static Bytes format(const std::string &label, int fs, bool hd, bool boot, AmiDate now);
+    static DiskImg format(const std::string &label, int fs, bool hd, bool boot, AmiDate now);
 
     bool ffs() const { return fs & 1; }
     bool intl() const { return fs >= 2; }

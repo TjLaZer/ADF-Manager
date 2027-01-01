@@ -222,7 +222,9 @@ typedef struct {
 /* ================================= DATA ================================= */
 /* ======================================================================== */
 
+#ifndef AMIGA
 static const instruction_struct g_instruction_table[0x10000];
+#endif
 
 /* used by ops like asr, ror, addq, etc */
 static const uint32_t g_3bit_qdata_table[8] = {8, 1, 2, 3, 4, 5, 6, 7};
@@ -3385,12 +3387,17 @@ static void d68020_unpk_mm(m68k_info *info)
 }
 
 /* This table is auto-generated. Look in contrib/m68k_instruction_tbl_gen for more info */
+#ifdef AMIGA
+#include "M68KInstructionTableSmall.inc"
+#else
 #include "M68KInstructionTable.inc"
+#define SMALL_AT(x) g_instruction_table[x]
+#endif
 
 static int instruction_is_valid(m68k_info *info, const unsigned int word_check)
 {
 	const unsigned int instruction = info->ir;
-	const instruction_struct *i = &g_instruction_table[instruction];
+	const instruction_struct *i = &SMALL_AT(instruction);
 
 	if ( (i->word2_mask && ((word_check & i->word2_mask) != i->word2_match)) ||
 		(i->instruction == d68000_invalid) ) {
@@ -3594,7 +3601,7 @@ static unsigned int m68k_disassemble(m68k_info *info, uint64_t pc)
 	info->ir = peek_imm_16(info);
 	if (instruction_is_valid(info, peek_imm_32(info) & 0xffff)) {
 		info->ir = read_imm_16(info);
-		g_instruction_table[info->ir].instruction(info);
+		SMALL_AT(info->ir).instruction(info);
 	}
 
 	size = info->pc - (unsigned int)pc;

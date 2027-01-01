@@ -22,7 +22,7 @@ ForwardOutputStreamBase::ForwardOutputStreamBase(Buffer &buffer,size_t startOffs
 	// should call ensureSize but can't
 }
 
-void ForwardOutputStreamBase::writeByte(uint8_t value)
+void ForwardOutputStreamBase::writeByteSlow(uint8_t value)
 {
 	ensureSize(OverflowCheck::sum(_currentOffset,1U));
 	_buffer[_currentOffset++]=value;
@@ -33,6 +33,13 @@ uint8_t ForwardOutputStreamBase::copy(size_t distance,size_t count)
 	ensureSize(OverflowCheck::sum(_currentOffset,count));
 	if (!distance || OverflowCheck::sum(_startOffset,distance)>_currentOffset)
 		throw Decompressor::DecompressionError();
+	if (_fastEnd>=_currentOffset+count && count)
+	{
+		uint8_t *d{_fast+_currentOffset},*q{d-distance};
+		_currentOffset+=count;
+		do *d++=*q++; while (--count);
+		return d[-1];
+	}
 	uint8_t ret{0};
 	for (size_t i=0;i<count;i++,_currentOffset++)
 		ret=_buffer[_currentOffset]=_buffer[_currentOffset-distance];
@@ -109,6 +116,8 @@ ForwardOutputStream::ForwardOutputStream(Buffer &buffer,size_t startOffset,size_
 {
 	if (_startOffset>_endOffset || _endOffset>_buffer.size())
 		throw Decompressor::DecompressionError();
+	_fast=_buffer.data();
+	_fastEnd=_endOffset;
 }
 
 void ForwardOutputStream::reset(size_t startOffset,size_t endOffset)
@@ -117,6 +126,8 @@ void ForwardOutputStream::reset(size_t startOffset,size_t endOffset)
 	_endOffset=endOffset;
 	if (_startOffset>_endOffset || _endOffset>_buffer.size())
 		throw Decompressor::DecompressionError();
+	_fast=_buffer.data();
+	_fastEnd=_endOffset;
 }
 
 void ForwardOutputStream::ensureSize(size_t offset)
@@ -149,6 +160,8 @@ void AutoExpandingForwardOutputStream::ensureSize(size_t offset)
 		_buffer.resize(offset+_advance);
 		_hasExpanded=true;
 	}
+	_fast=_buffer.data();
+	_fastEnd=_buffer.size();
 }
 
 // ---
@@ -157,13 +170,14 @@ BackwardOutputStream::BackwardOutputStream(Buffer &buffer,size_t startOffset,siz
 	_buffer{buffer},
 	_startOffset{startOffset},
 	_currentOffset{endOffset},
-	_endOffset{endOffset}
+	_endOffset{endOffset},
+	_fast{buffer.data()}
 {
 	if (_startOffset>_endOffset || _currentOffset>buffer.size() || _endOffset>buffer.size())
 		throw Decompressor::DecompressionError();
 }
 
-void BackwardOutputStream::writeByte(uint8_t value)
+void BackwardOutputStream::writeByteSlow(uint8_t value)
 {
 	if (_currentOffset<=_startOffset)
 		throw Decompressor::DecompressionError();
@@ -174,10 +188,11 @@ uint8_t BackwardOutputStream::copy(size_t distance,size_t count)
 {
 	if (!distance || OverflowCheck::sum(_startOffset,count)>_currentOffset || OverflowCheck::sum(_currentOffset,distance)>_endOffset)
 		throw Decompressor::DecompressionError();
-	uint8_t ret{0};
-	for (size_t i=0;i<count;i++,--_currentOffset)
-		ret=_buffer[_currentOffset-1]=_buffer[_currentOffset+distance-1];
-	return ret;
+	if (!count) return 0;
+	uint8_t *d{_fast+_currentOffset},*q{d+distance};
+	_currentOffset-=count;
+	do *--d=*--q; while (--count);
+	return *d;
 }
 
 uint8_t BackwardOutputStream::copy(size_t distance,size_t count,uint8_t defaultChar)
